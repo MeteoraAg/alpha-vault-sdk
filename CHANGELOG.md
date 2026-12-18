@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Migrate TypeScript SDK integration tests to LiteSVM, removing the local validator dependency.
+
 ### Deprecated
 
 ### Removed

@@ -7,9 +7,7 @@ import {
   AlphaVault,
 } from "../../alpha-vault";
 import BN from "bn.js";
-import { waitFor } from ".";
-
-const MS_PER_SLOT = 400;
+import { getSvm, warpToSlot, warpToTimestamp } from "./svm";
 
 export interface VaultPoint {
   activationPoint: BN;
@@ -76,41 +74,27 @@ export async function waitForState(
     vaultPoint,
     vault: { activationType },
   } = alphaVault;
-  while (true) {
-    const currentSlot = await connection.getSlot();
-    const point =
-      activationType === ActivationType.SLOT
-        ? currentSlot
-        : await connection.getBlockTime(currentSlot);
-
-    if (vaultState === VaultState.DEPOSITING) {
-      if (point > vaultPoint.firstJoinPoint) {
-        break;
-      }
-    }
-    if (vaultState === VaultState.PURCHASING) {
-      if (point > vaultPoint.lastJoinPoint) {
-        break;
-      }
-    }
-    if (vaultState === VaultState.LOCKING) {
-      if (point > vaultPoint.lastBuyingPoint) {
-        break;
-      }
-    }
-    if (vaultState === VaultState.VESTING) {
-      if (point > vaultPoint.startVestingPoint) {
-        break;
-      }
-    }
-    if (vaultState === VaultState.ENDED) {
-      if (point > vaultPoint.endVestingPoint) {
-        break;
-      }
-    }
-
-    await waitFor(1000);
+  let targetPoint: number | null = null;
+  if (vaultState === VaultState.DEPOSITING) {
+    targetPoint = vaultPoint.firstJoinPoint;
+  } else if (vaultState === VaultState.PURCHASING) {
+    targetPoint = vaultPoint.lastJoinPoint;
+  } else if (vaultState === VaultState.LOCKING) {
+    targetPoint = vaultPoint.lastBuyingPoint;
+  } else if (vaultState === VaultState.VESTING) {
+    targetPoint = vaultPoint.startVestingPoint;
+  } else if (vaultState === VaultState.ENDED) {
+    targetPoint = vaultPoint.endVestingPoint;
   }
 
-  return Promise.resolve();
+  if (targetPoint !== null) {
+    const svm = getSvm(connection);
+    if (activationType === ActivationType.SLOT) {
+      warpToSlot(svm, targetPoint + 1);
+    } else {
+      warpToTimestamp(svm, targetPoint + 1);
+    }
+  }
+
+  await alphaVault.refreshState();
 }

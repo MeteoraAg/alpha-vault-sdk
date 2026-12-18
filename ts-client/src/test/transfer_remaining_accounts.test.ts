@@ -1,6 +1,4 @@
-import fs from "fs";
 import {
-  Connection,
   Keypair,
   SystemProgram,
   Transaction,
@@ -21,20 +19,13 @@ import {
   unpackMint,
 } from "@solana/spl-token";
 import { getTransferRemainingAccounts } from "../alpha-vault";
-
-const connection = new Connection("http://127.0.0.1:8899", "confirmed");
-const admin = Keypair.fromSecretKey(
-  new Uint8Array(
-    JSON.parse(
-      fs.readFileSync(
-        "../keys/localnet/admin-bossj3JvwiNK7pvjr149DqdtJxf2gdygbcmEPTkb2F1.json",
-        "utf8",
-      ),
-    ),
-  ),
-);
+import { airDropSol, connection, keypair as admin } from "./helper";
 
 describe("getTransferRemainingAccounts", () => {
+  beforeAll(async () => {
+    await airDropSol(connection, admin.publicKey);
+  });
+
   test("returns empty for SPL token", async () => {
     const mint = await createMint(
       connection,
