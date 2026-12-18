@@ -8,7 +8,7 @@ export type AlphaVault = {
   address: "vaU6kP7iNEGkbmPkLmZfGwiGxd4Mob24QQCie5R9kd2";
   metadata: {
     name: "alphaVault";
-    version: "0.4.1";
+    version: "0.4.2";
     spec: "0.1.0";
     description: "Created with Anchor";
   };
@@ -48,32 +48,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -100,32 +74,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -157,32 +105,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -232,32 +154,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -339,32 +235,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -374,6 +244,7 @@ export type AlphaVault = {
     },
     {
       name: "createFcfsConfig";
+      docs: ["Deprecated"];
       discriminator: [7, 255, 242, 242, 1, 99, 179, 12];
       accounts: [
         {
@@ -469,32 +340,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -545,32 +390,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -639,32 +458,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -729,32 +522,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -821,32 +588,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -861,6 +602,7 @@ export type AlphaVault = {
     },
     {
       name: "createProrataConfig";
+      docs: ["Deprecated"];
       discriminator: [38, 203, 72, 231, 103, 29, 195, 61];
       accounts: [
         {
@@ -954,32 +696,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1066,32 +782,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1185,32 +875,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1321,32 +985,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1401,32 +1039,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1485,32 +1097,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1529,6 +1115,7 @@ export type AlphaVault = {
     },
     {
       name: "initializeVaultWithFcfsConfig";
+      docs: ["Deprecated"];
       discriminator: [189, 251, 92, 104, 235, 21, 81, 182];
       accounts: [
         {
@@ -1571,32 +1158,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1615,6 +1176,7 @@ export type AlphaVault = {
     },
     {
       name: "initializeVaultWithProrataConfig";
+      docs: ["Deprecated"];
       discriminator: [155, 216, 34, 162, 103, 242, 236, 211];
       accounts: [
         {
@@ -1657,32 +1219,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1738,32 +1274,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1798,32 +1308,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1879,32 +1363,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -1956,32 +1414,6 @@ export type AlphaVault = {
         },
         {
           name: "eventAuthority";
-          pda: {
-            seeds: [
-              {
-                kind: "const";
-                value: [
-                  95,
-                  95,
-                  101,
-                  118,
-                  101,
-                  110,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121,
-                ];
-              },
-            ];
-          };
         },
         {
           name: "program";
@@ -2283,6 +1715,11 @@ export type AlphaVault = {
       name: "discriminatorIsMismatched";
       msg: "Discriminator is mismatched";
     },
+    {
+      code: 6040;
+      name: "deprecated";
+      msg: "Instruction is deprecated";
+    },
   ];
   types: [
     {
@@ -2298,6 +1735,13 @@ export type AlphaVault = {
           },
           {
             name: "transferHookReward";
+          },
+          {
+            name: "transferHookMultiReward";
+            fields: ["u8"];
+          },
+          {
+            name: "transferHookReferral";
           },
         ];
       };

@@ -54,15 +54,6 @@ export interface WalletDepositCap {
   maxAmount: BN;
 }
 
-export interface VaultParam {
-  quoteMint: PublicKey;
-  baseMint: PublicKey;
-  poolAddress: PublicKey;
-  poolType: PoolType;
-  vaultMode: VaultMode;
-  config: PublicKey;
-}
-
 export interface CustomizableFcfsVaultParams {
   quoteMint: PublicKey;
   baseMint: PublicKey;
@@ -94,8 +85,6 @@ export type AlphaVaultProgram = Program<AlphaVault>;
 
 export type Vault = IdlAccounts<AlphaVault>["vault"];
 export type Escrow = IdlAccounts<AlphaVault>["escrow"];
-export type FCFSConfig = IdlAccounts<AlphaVault>["fcfsVaultConfig"];
-export type ProrataConfig = IdlAccounts<AlphaVault>["prorataVaultConfig"];
 
 export enum VaultMode {
   PRORATA,

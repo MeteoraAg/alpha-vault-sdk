@@ -11,7 +11,10 @@ import {
 } from "@solana/web3.js";
 import {
   ALPHA_VAULT_TREASURY_ID,
+  LAST_BUYING_POINT_OFFSET,
   MERKLE_PROOF_API,
+  POOL_TIMING,
+  TEST_TIMING,
   VaultPoint,
   VaultState,
   WhitelistMode,
@@ -31,6 +34,7 @@ import {
   createDammProgram,
   createCpAmmProgram,
   deriveMerkleProofMetadata,
+  getTransferRemainingAccounts,
 } from "./helper";
 import {
   ActivationType,
@@ -47,7 +51,6 @@ import {
   PoolType,
   Vault,
   VaultMode,
-  VaultParam,
   WalletDepositCap,
 } from "./type";
 import { PoolState } from "@meteora-ag/dynamic-amm-sdk";
@@ -61,6 +64,18 @@ export * from "./type";
 export type Opt = {
   cluster: Cluster | "localhost";
 };
+
+function getPoolTiming(poolType: PoolType) {
+  switch (poolType) {
+    case PoolType.DAMM:
+      return POOL_TIMING.damm;
+    case PoolType.DAMMV2:
+      return POOL_TIMING.dammV2;
+    case PoolType.DLMM:
+    default:
+      return POOL_TIMING.dlmm;
+  }
+}
 
 interface MintInfo {
   tokenProgram: PublicKey;
@@ -88,24 +103,29 @@ export class AlphaVault {
 
   get vaultPoint(): VaultPoint {
     const firstJoinPoint = Number(this.vault.depositingPoint.toString());
+    const poolTiming = getPoolTiming(this.vault.poolType);
+    let lastJoinBuffer: BN;
+    if (this.vault.activationType === ActivationType.SLOT) {
+      lastJoinBuffer = poolTiming.lastJoinBuffer.slot;
+    } else {
+      lastJoinBuffer = poolTiming.lastJoinBuffer.timestamp;
+    }
     const lastJoinPoint = Number(
       this.activationPoint
         .sub(
           process.env.NODE_ENV === "test"
-            ? new BN(5)
+            ? TEST_TIMING.preActivationDuration
             : this.preActivationDuration
         ) // Time window for vault to purchase token from the pool
         .sub(
           process.env.NODE_ENV === "test"
-            ? new BN(1)
-            : new BN(
-                this.vault.activationType === ActivationType.SLOT ? 750 : 5 * 60
-              )
+            ? TEST_TIMING.lastJoinBuffer
+            : lastJoinBuffer
         )
         .toString()
     );
     const lastBuyingPoint = Number(
-      this.activationPoint.sub(new BN(1)).toString()
+      this.activationPoint.sub(LAST_BUYING_POINT_OFFSET).toString()
     );
     const startVestingPoint = Number(this.vault.startVestingPoint.toString());
     const endVestingPoint = Number(this.vault.endVestingPoint.toString());
@@ -250,8 +270,8 @@ export class AlphaVault {
         vault,
         pool.bootstrapping.activationPoint,
         pool.bootstrapping.activationType === ActivationType.SLOT
-          ? new BN(9000)
-          : new BN(3600),
+          ? POOL_TIMING.damm.preActivationDuration.slot
+          : POOL_TIMING.damm.preActivationDuration.timestamp,
         clockState,
         baseMintInfo,
         quoteMintInfo,
@@ -269,8 +289,8 @@ export class AlphaVault {
         vault,
         pool.activationPoint,
         pool.activationType === ActivationType.SLOT
-          ? new BN(9000)
-          : new BN(3600),
+          ? POOL_TIMING.dammV2.preActivationDuration.slot
+          : POOL_TIMING.dammV2.preActivationDuration.timestamp,
         clockState,
         baseMintInfo,
         quoteMintInfo,
@@ -415,102 +435,6 @@ export class AlphaVault {
     }).add(createTx);
   }
 
-  /**
-   * Creates a permissionless vault for dynamic amm / dlmm pool.
-   *
-   * @param {Connection} connection - The Solana connection to use.
-   * @param {VaultParam} params - The vault parameters.
-   * @param {PublicKey} owner - The public key of the vault owner.
-   * @param {Opt} [opt] - Optional parameters.
-   * @return {Promise<Transaction>} The transaction creating the vault.
-   */
-  public static async createPermissionlessVault(
-    connection: Connection,
-    vaultParam: VaultParam,
-    owner: PublicKey,
-    opt?: Opt
-  ): Promise<Transaction> {
-    const program = createProgram(connection, opt);
-
-    return AlphaVault.createVault(
-      program,
-      vaultParam,
-      owner,
-      WhitelistMode.Permissionless
-    );
-  }
-
-  /**
-   * Creates a permissioned vault for dynamic amm / dlmm pool. Vault created with this function will require merkle proof to be passed along when create stake escrow.
-   *
-   * @param {Connection} connection - The Solana connection to use.
-   * @param {VaultParam} params - The vault parameters.
-   * @param {PublicKey} owner - The public key of the vault owner.
-   * @param {Opt} [opt] - Optional parameters.
-   * @return {Promise<Transaction>} The transaction creating the vault.
-   */
-  public static async createPermissionedVaultWithMerkleProof(
-    connection: Connection,
-    vaultParam: VaultParam,
-    owner: PublicKey,
-    opt?: Opt
-  ): Promise<Transaction> {
-    const program = createProgram(connection, opt);
-    return AlphaVault.createVault(
-      program,
-      vaultParam,
-      owner,
-      WhitelistMode.PermissionWithMerkleProof
-    );
-  }
-
-  /**
-   * Creates a permissioned vault for dynamic amm / dlmm pool. Vault created with this function will require vault creator to create stake escrow for each users.
-   *
-   * @param {Connection} connection - The Solana connection to use.
-   * @param {VaultParam} params - The vault parameters.
-   * @param {PublicKey} owner - The public key of the vault owner.
-   * @param {Opt} [opt] - Optional parameters.
-   * @return {Promise<Transaction>} The transaction creating the vault.
-   */
-  public static async createPermissionedVaultWithAuthorityFund(
-    connection: Connection,
-    vaultParam: VaultParam,
-    owner: PublicKey,
-    opt?: Opt
-  ): Promise<Transaction> {
-    const program = createProgram(connection, opt);
-    return AlphaVault.createVault(
-      program,
-      vaultParam,
-      owner,
-      WhitelistMode.PermissionWithAuthority
-    );
-  }
-
-  /**
-   * Retrieves a list of all FCFS vault configurations.
-   *
-   * @param {Connection} connection - The Solana connection to use.
-   * @param {Opt} [opt] - Optional parameters (e.g., cluster).
-   * @return {Promise<fcfsVaultConfig[]>} A promise containing a list of FCFS vault configurations.
-   */
-  public static async getFcfsConfigs(connection: Connection, opt?: Opt) {
-    const program = createProgram(connection, opt);
-    return program.account.fcfsVaultConfig.all();
-  }
-
-  /**
-   * Retrieves a list of all prorata vault configurations.
-   *
-   * @param {Connection} connection - The Solana connection to use.
-   * @param {Opt} [opt] - Optional configuration options.
-   * @return {Promise<prorataVaultConfig[]>} A promise containing a list of prorata vault configurations.
-   */
-  public static async getProrataConfigs(connection: Connection, opt?: Opt) {
-    const program = createProgram(connection, opt);
-    return program.account.prorataVaultConfig.all();
-  }
   /** End Static Function */
 
   /** Public Function */
@@ -708,7 +632,8 @@ export class AlphaVault {
     if (
       escrow.totalDeposit.gtn(0) &&
       this.mode === VaultMode.PRORATA &&
-      this.vaultState === VaultState.DEPOSITING
+      this.vaultState === VaultState.DEPOSITING &&
+      this.vault.totalRefund.isZero()
     ) {
       return true;
     }
@@ -1052,6 +977,14 @@ export class AlphaVault {
       postInstructions.push(unwrapSOLInstruction(owner));
     }
 
+    const remainingAccounts = await getTransferRemainingAccounts(
+      this.program.provider.connection,
+      this.vault.quoteMint,
+      this.quoteMintInfo.tokenProgram,
+      this.quoteMintInfo.mint,
+      destinationToken
+    );
+
     const withdrawTx = await this.program.methods
       .withdraw(amount)
       .accountsPartial({
@@ -1064,6 +997,7 @@ export class AlphaVault {
         tokenMint: this.vault.quoteMint,
         tokenProgram: this.quoteMintInfo.tokenProgram,
       })
+      .remainingAccounts(remainingAccounts)
       .preInstructions(preInstructions)
       .transaction();
 
@@ -1096,6 +1030,14 @@ export class AlphaVault {
       );
     createDestinationTokenIx && preInstructions.push(createDestinationTokenIx);
 
+    const remainingAccounts = await getTransferRemainingAccounts(
+      this.program.provider.connection,
+      this.vault.quoteMint,
+      this.quoteMintInfo.tokenProgram,
+      this.quoteMintInfo.mint,
+      destinationToken
+    );
+
     const withdrawRemainingTx = await this.program.methods
       .withdrawRemainingQuote()
       .accountsPartial({
@@ -1108,6 +1050,7 @@ export class AlphaVault {
         tokenMint: this.vault.quoteMint,
         tokenProgram: this.quoteMintInfo.tokenProgram,
       })
+      .remainingAccounts(remainingAccounts)
       .preInstructions(preInstructions)
       .transaction();
 
@@ -1140,6 +1083,14 @@ export class AlphaVault {
       );
     createDestinationTokenIx && preInstructions.push(createDestinationTokenIx);
 
+    const remainingAccounts = await getTransferRemainingAccounts(
+      this.program.provider.connection,
+      this.vault.baseMint,
+      this.baseMintInfo.tokenProgram,
+      this.baseMintInfo.mint,
+      destinationToken
+    );
+
     const claimTokenTx = await this.program.methods
       .claimToken()
       .accountsPartial({
@@ -1151,6 +1102,7 @@ export class AlphaVault {
         tokenMint: this.vault.baseMint,
         tokenProgram: this.baseMintInfo.tokenProgram,
       })
+      .remainingAccounts(remainingAccounts)
       .preInstructions(preInstructions)
       .transaction();
 
@@ -1417,56 +1369,6 @@ export class AlphaVault {
       totalFilled,
       totalReturned,
     };
-  }
-
-  private static async createVault(
-    program: AlphaVaultProgram,
-    {
-      quoteMint,
-      baseMint,
-      poolType,
-      vaultMode,
-      poolAddress,
-      config,
-    }: VaultParam,
-    owner: PublicKey,
-    whitelistMode: WhitelistMode
-  ) {
-    const [alphaVault] = deriveAlphaVault(
-      config,
-      poolAddress,
-      program.programId
-    );
-
-    const method =
-      vaultMode === VaultMode.PRORATA
-        ? program.methods.initializeVaultWithProrataConfig
-        : program.methods.initializeVaultWithFcfsConfig;
-
-    const createTx = await method({
-      poolType,
-      baseMint,
-      quoteMint,
-      whitelistMode,
-    })
-      .accountsPartial({
-        vault: alphaVault,
-        pool: poolAddress,
-        funder: owner,
-        config,
-        quoteMint,
-        program: program.programId,
-        systemProgram: SystemProgram.programId,
-      })
-      .transaction();
-
-    const { blockhash, lastValidBlockHeight } =
-      await program.provider.connection.getLatestBlockhash("confirmed");
-    return new Transaction({
-      blockhash,
-      lastValidBlockHeight,
-      feePayer: owner,
-    }).add(createTx);
   }
 
   /**
