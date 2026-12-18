@@ -1,4 +1,5 @@
 import {
+  AccountMeta,
   Cluster,
   ComputeBudgetProgram,
   Connection,
@@ -20,15 +21,21 @@ import {
   VaultMode,
 } from "../type";
 import {
+  addExtraAccountMetasForExecute,
   createAssociatedTokenAccountIdempotentInstruction,
   createCloseAccountInstruction,
+  createTransferCheckedInstruction,
   getAccount,
   getAssociatedTokenAddressSync,
+  getMemoTransfer,
+  getTransferHook,
+  Mint,
   NATIVE_MINT,
   TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   TokenAccountNotFoundError,
   TokenInvalidAccountOwnerError,
+  unpackAccount,
 } from "@solana/spl-token";
 import DynamicAmm, { Amm, AmmIdl } from "@meteora-ag/dynamic-amm-sdk";
 import { Transaction } from "@solana/web3.js";
@@ -58,6 +65,115 @@ import {
 const MEMO_PROGRAM_ID = new PublicKey(
   "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
 );
+
+async function getMemoTransferAccount(
+  connection: Connection,
+  tokenAccount: PublicKey,
+  tokenProgram: PublicKey,
+): Promise<AccountMeta | null> {
+  if (!tokenProgram.equals(TOKEN_2022_PROGRAM_ID)) {
+    return null;
+  }
+
+  const accountInfo = await connection.getAccountInfo(
+    tokenAccount,
+    "confirmed",
+  );
+  if (!accountInfo) {
+    return null;
+  }
+
+  const account = unpackAccount(tokenAccount, accountInfo, tokenProgram);
+  const memoTransfer = getMemoTransfer(account);
+  if (!memoTransfer?.requireIncomingTransferMemos) {
+    return null;
+  }
+
+  return {
+    pubkey: MEMO_PROGRAM_ID,
+    isSigner: false,
+    isWritable: false,
+  };
+}
+
+async function getExtraAccountMetasForTransferHook(
+  connection: Connection,
+  mintAddress: PublicKey,
+  tokenProgram: PublicKey,
+  mintState: Mint,
+): Promise<AccountMeta[]> {
+  if (!tokenProgram.equals(TOKEN_2022_PROGRAM_ID)) {
+    return [];
+  }
+
+  const transferHook = getTransferHook(mintState);
+  if (!transferHook || transferHook.programId.equals(PublicKey.default)) {
+    return [];
+  }
+
+  const instruction = createTransferCheckedInstruction(
+    PublicKey.default,
+    mintAddress,
+    PublicKey.default,
+    PublicKey.default,
+    BigInt(0),
+    mintState.decimals,
+    [],
+    tokenProgram,
+  );
+
+  await addExtraAccountMetasForExecute(
+    connection,
+    instruction,
+    transferHook.programId,
+    PublicKey.default,
+    mintAddress,
+    PublicKey.default,
+    PublicKey.default,
+    BigInt(0),
+  );
+
+  const transferHookAccounts = instruction.keys.slice(4);
+  if (transferHookAccounts.length === 0) {
+    transferHookAccounts.push({
+      pubkey: transferHook.programId,
+      isSigner: false,
+      isWritable: false,
+    });
+  }
+
+  return transferHookAccounts;
+}
+
+export async function getTransferRemainingAccounts(
+  connection: Connection,
+  mintAddress: PublicKey,
+  tokenProgram: PublicKey,
+  mintState: Mint,
+  destinationToken: PublicKey,
+): Promise<AccountMeta[]> {
+  const remainingAccounts: AccountMeta[] = [];
+
+  const memoAccount = await getMemoTransferAccount(
+    connection,
+    destinationToken,
+    tokenProgram,
+  );
+  if (memoAccount) {
+    remainingAccounts.push(memoAccount);
+  }
+
+  remainingAccounts.push(
+    ...(await getExtraAccountMetasForTransferHook(
+      connection,
+      mintAddress,
+      tokenProgram,
+      mintState,
+    )),
+  );
+
+  return remainingAccounts;
+}
 
 export function createProgram(connection: Connection, opt?: Opt) {
   const provider = new AnchorProvider(
@@ -439,8 +555,9 @@ export const fillDlmmTransaction = async (
   ];
 
   const remainingAccounts = [...transferHookAccounts, ...binArrayAccounts];
+  const binArrayBitmapExtension = pair.binArrayBitmapExtension?.publicKey;
 
-  const fillDlmmTransaction = await program.methods
+  const fillDlmmInstruction = await program.methods
     .fillDlmm(consumedInAmount, remainingAccountInfos)
     .accountsPartial({
       vault: vaultKey,
@@ -448,9 +565,8 @@ export const fillDlmmTransaction = async (
       tokenOutVault,
       ammProgram: dlmmProgramId,
       pool: vault.pool,
-      binArrayBitmapExtension: pair.binArrayBitmapExtension
-        ? pair.binArrayBitmapExtension.publicKey
-        : pair.program.programId,
+      binArrayBitmapExtension:
+        binArrayBitmapExtension ?? pair.program.programId,
       reserveX: pair.lbPair.reserveX,
       reserveY: pair.lbPair.reserveY,
       tokenXMint: pair.lbPair.tokenXMint,
@@ -469,9 +585,17 @@ export const fillDlmmTransaction = async (
       systemProgram: SystemProgram.programId,
       memoProgram: MEMO_PROGRAM_ID,
     })
-    .preInstructions(preInstructions)
     .remainingAccounts(remainingAccounts)
-    .transaction();
+    .instruction();
+
+  if (binArrayBitmapExtension) {
+    const binArrayBitmapExtensionMeta = fillDlmmInstruction.keys.find((key) =>
+      key.pubkey.equals(binArrayBitmapExtension),
+    );
+    if (binArrayBitmapExtensionMeta) {
+      binArrayBitmapExtensionMeta.isWritable = true;
+    }
+  }
 
   const { blockhash, lastValidBlockHeight } =
     await connection.getLatestBlockhash("confirmed");
@@ -480,7 +604,7 @@ export const fillDlmmTransaction = async (
     blockhash,
     lastValidBlockHeight,
     feePayer: payer,
-  }).add(fillDlmmTransaction);
+  }).add(...preInstructions, fillDlmmInstruction);
 };
 
 /**

@@ -1,4 +1,44 @@
+import { BN } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
+
+const ONE_HOUR_IN_SECONDS = 3600;
+const FIVE_MINUTES_IN_SECONDS = 5 * 60;
+
+export const POOL_TIMING = Object.freeze({
+  damm: Object.freeze({
+    preActivationDuration: Object.freeze({
+      slot: new BN(9000),
+      timestamp: new BN(ONE_HOUR_IN_SECONDS),
+    }),
+    lastJoinBuffer: Object.freeze({
+      slot: new BN(750),
+      timestamp: new BN(FIVE_MINUTES_IN_SECONDS),
+    }),
+  }),
+  dammV2: Object.freeze({
+    preActivationDuration: Object.freeze({
+      slot: new BN(18000),
+      timestamp: new BN(ONE_HOUR_IN_SECONDS),
+    }),
+    lastJoinBuffer: Object.freeze({
+      slot: new BN(1500),
+      timestamp: new BN(FIVE_MINUTES_IN_SECONDS),
+    }),
+  }),
+  dlmm: Object.freeze({
+    lastJoinBuffer: Object.freeze({
+      slot: new BN(1500),
+      timestamp: new BN(FIVE_MINUTES_IN_SECONDS),
+    }),
+  }),
+});
+
+export const TEST_TIMING = Object.freeze({
+  preActivationDuration: new BN(5),
+  lastJoinBuffer: new BN(1),
+});
+
+export const LAST_BUYING_POINT_OFFSET = new BN(1);
 
 export const PROGRAM_ID = Object.freeze({
   devnet: "vaU6kP7iNEGkbmPkLmZfGwiGxd4Mob24QQCie5R9kd2",
