@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Migrate TypeScript SDK integration tests to LiteSVM, removing the local validator dependency.
+
 ### Deprecated
 
 ### Removed
@@ -18,6 +20,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 ### Security
+
+## @meteora-ag/alpha-vault [1.1.17]
+
+### Changed
+
+- Sync IDL and types with alpha-vault program 0.4.2, including the `Deprecated` error and deprecated config instruction metadata.
+- Update slot-based durations to 200ms per slot for DLMM and DAMM v2. DAMM v1 timing remains 400ms per slot.
+- Centralize slot/time timing constants.
+- Automatically append Token-2022 memo-transfer and transfer-hook remaining accounts to `withdraw`, `withdrawRemainingQuote`, and `claimToken`.
+
+### Removed
+
+- Remove config-based vault APIs, types, and examples: `createPermissionlessVault`, `createPermissionedVaultWithMerkleProof`, `createPermissionedVaultWithAuthorityFund`, `getFcfsConfigs`, `getProrataConfigs`, `VaultParam`, `FCFSConfig`, `ProrataConfig`.
+
+### Fixed
+
+- Return `false` from `interactionState.canWithdraw` after deposit overflow refunds start, matching program 0.4.2.
 
 ## @meteora-ag/alpha-vault [1.1.16] [PR #18](https://github.com/MeteoraAg/alpha-vault-sdk/pull/18)
 

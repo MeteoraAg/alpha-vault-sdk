@@ -15,6 +15,7 @@ import {
   sendAndConfirmTransaction,
   Transaction,
 } from "@solana/web3.js";
+import { createLiteSvmConnection, initializeSVM } from "./svm";
 import BN, { max } from "bn.js";
 import Decimal from "decimal.js";
 import {
@@ -34,7 +35,7 @@ export const keypairBuffer = fs.readFileSync(
   "../keys/localnet/admin-bossj3JvwiNK7pvjr149DqdtJxf2gdygbcmEPTkb2F1.json",
   "utf-8"
 );
-export const connection = new Connection("http://127.0.0.1:8899", "confirmed");
+export const connection = createLiteSvmConnection(initializeSVM());
 export const keypair = Keypair.fromSecretKey(
   new Uint8Array(JSON.parse(keypairBuffer))
 );
