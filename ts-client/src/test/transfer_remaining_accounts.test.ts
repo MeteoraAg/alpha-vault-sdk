@@ -22,6 +22,12 @@ import { getTransferRemainingAccounts } from "../alpha-vault";
 import { airDropSol, connection, keypair as admin } from "./helper";
 
 describe("getTransferRemainingAccounts", () => {
+  const transfer = {
+    source: Keypair.generate().publicKey,
+    authority: Keypair.generate().publicKey,
+    recipient: admin.publicKey,
+  };
+
   beforeAll(async () => {
     await airDropSol(connection, admin.publicKey);
   });
@@ -45,7 +51,7 @@ describe("getTransferRemainingAccounts", () => {
       mint,
       TOKEN_PROGRAM_ID,
       mintState,
-      dest,
+      { ...transfer, destination: dest },
     );
     expect(accounts).toEqual([]);
   });
@@ -97,7 +103,7 @@ describe("getTransferRemainingAccounts", () => {
       mint,
       TOKEN_2022_PROGRAM_ID,
       mintState,
-      ata.address,
+      { ...transfer, destination: ata.address },
     );
     expect(accounts.length).toBe(1);
     expect(accounts[0].pubkey.toBase58()).toBe(
@@ -150,7 +156,7 @@ describe("getTransferRemainingAccounts", () => {
       mintKp.publicKey,
       TOKEN_2022_PROGRAM_ID,
       mintState,
-      dest,
+      { ...transfer, destination: dest },
     );
     expect(accounts.length).toBe(1);
     expect(accounts[0].pubkey.equals(hookProgram)).toBe(true);

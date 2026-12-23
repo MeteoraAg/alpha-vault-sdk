@@ -132,6 +132,23 @@ export function getSvm(connection: Connection): LiteSVM {
   return svm;
 }
 
+export function setAccount(
+  svm: LiteSVM,
+  pubkey: PublicKey,
+  owner: PublicKey,
+  data: Uint8Array,
+): void {
+  const space = BigInt(data.length);
+  svm.setAccount({
+    address: toAddress(pubkey),
+    programAddress: toAddress(owner),
+    data,
+    executable: false,
+    lamports: lamports(svm.minimumBalanceForRentExemption(space)),
+    space,
+  });
+}
+
 export function warpToSlot(svm: LiteSVM, slot: number | bigint): void {
   svm.warpToSlot(BigInt(slot));
 }

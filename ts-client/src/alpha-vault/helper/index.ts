@@ -1,6 +1,8 @@
 import {
+  AccountInfo,
   AccountMeta,
   Cluster,
+  Commitment,
   ComputeBudgetProgram,
   Connection,
   PublicKey,
@@ -21,6 +23,8 @@ import {
   VaultMode,
 } from "../type";
 import {
+  AccountLayout,
+  AccountState,
   addExtraAccountMetasForExecute,
   createAssociatedTokenAccountIdempotentInstruction,
   createCloseAccountInstruction,
@@ -96,11 +100,60 @@ async function getMemoTransferAccount(
   };
 }
 
+type TokenTransfer = {
+  source: PublicKey;
+  destination: PublicKey;
+  authority: PublicKey;
+  /** The wallet whose associated token account is `destination`. */
+  recipient: PublicKey;
+};
+
+/**
+ * A hook can derive an account from the data of the destination, which the transaction may only be
+ * creating. Until it exists, reads of it return the data it will be created with.
+ */
+function withNewDestination(
+  connection: Connection,
+  mint: PublicKey,
+  { destination, recipient }: TokenTransfer,
+): Connection {
+  const data = Buffer.alloc(AccountLayout.span);
+  AccountLayout.encode(
+    {
+      mint,
+      owner: recipient,
+      amount: BigInt(0),
+      delegateOption: 0,
+      delegate: PublicKey.default,
+      state: AccountState.Initialized,
+      isNativeOption: 0,
+      isNative: BigInt(0),
+      delegatedAmount: BigInt(0),
+      closeAuthorityOption: 0,
+      closeAuthority: PublicKey.default,
+    },
+    data,
+  );
+  const newDestination: AccountInfo<Buffer> = {
+    data,
+    executable: false,
+    lamports: 0,
+    owner: TOKEN_2022_PROGRAM_ID,
+  };
+
+  return {
+    getAccountInfo: async (pubkey: PublicKey, commitment?: Commitment) =>
+      (await connection.getAccountInfo(pubkey, commitment)) ??
+      (pubkey.equals(destination) ? newDestination : null),
+  } as Connection;
+}
+
 async function getExtraAccountMetasForTransferHook(
   connection: Connection,
   mintAddress: PublicKey,
   tokenProgram: PublicKey,
   mintState: Mint,
+  transfer: TokenTransfer,
 ): Promise<AccountMeta[]> {
   if (!tokenProgram.equals(TOKEN_2022_PROGRAM_ID)) {
     return [];
@@ -112,10 +165,10 @@ async function getExtraAccountMetasForTransferHook(
   }
 
   const instruction = createTransferCheckedInstruction(
-    PublicKey.default,
+    transfer.source,
     mintAddress,
-    PublicKey.default,
-    PublicKey.default,
+    transfer.destination,
+    transfer.authority,
     BigInt(0),
     mintState.decimals,
     [],
@@ -123,13 +176,13 @@ async function getExtraAccountMetasForTransferHook(
   );
 
   await addExtraAccountMetasForExecute(
-    connection,
+    withNewDestination(connection, mintAddress, transfer),
     instruction,
     transferHook.programId,
-    PublicKey.default,
+    transfer.source,
     mintAddress,
-    PublicKey.default,
-    PublicKey.default,
+    transfer.destination,
+    transfer.authority,
     BigInt(0),
   );
 
@@ -145,18 +198,25 @@ async function getExtraAccountMetasForTransferHook(
   return transferHookAccounts;
 }
 
+/**
+ * Remaining accounts of a transfer from the vault to a user: the memo program when the destination
+ * requires memos, then the accounts of the mint's transfer hook.
+ *
+ * The hook accounts are resolved for a zero amount, so a hook whose accounts depend on the amount
+ * is not supported.
+ */
 export async function getTransferRemainingAccounts(
   connection: Connection,
   mintAddress: PublicKey,
   tokenProgram: PublicKey,
   mintState: Mint,
-  destinationToken: PublicKey,
+  transfer: TokenTransfer,
 ): Promise<AccountMeta[]> {
   const remainingAccounts: AccountMeta[] = [];
 
   const memoAccount = await getMemoTransferAccount(
     connection,
-    destinationToken,
+    transfer.destination,
     tokenProgram,
   );
   if (memoAccount) {
@@ -169,6 +229,7 @@ export async function getTransferRemainingAccounts(
       mintAddress,
       tokenProgram,
       mintState,
+      transfer,
     )),
   );
 

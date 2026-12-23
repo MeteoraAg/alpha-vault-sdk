@@ -982,7 +982,12 @@ export class AlphaVault {
       this.vault.quoteMint,
       this.quoteMintInfo.tokenProgram,
       this.quoteMintInfo.mint,
-      destinationToken
+      {
+        source: this.vault.tokenVault,
+        destination: destinationToken,
+        authority: this.pubkey,
+        recipient: owner,
+      }
     );
 
     const withdrawTx = await this.program.methods
@@ -1035,7 +1040,12 @@ export class AlphaVault {
       this.vault.quoteMint,
       this.quoteMintInfo.tokenProgram,
       this.quoteMintInfo.mint,
-      destinationToken
+      {
+        source: this.vault.tokenVault,
+        destination: destinationToken,
+        authority: this.pubkey,
+        recipient: owner,
+      }
     );
 
     const withdrawRemainingTx = await this.program.methods
@@ -1088,7 +1098,12 @@ export class AlphaVault {
       this.vault.baseMint,
       this.baseMintInfo.tokenProgram,
       this.baseMintInfo.mint,
-      destinationToken
+      {
+        source: this.vault.tokenOutVault,
+        destination: destinationToken,
+        authority: this.pubkey,
+        recipient: owner,
+      }
     );
 
     const claimTokenTx = await this.program.methods
