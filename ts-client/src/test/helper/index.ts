@@ -25,6 +25,7 @@ import {
   deriveMerkleRootConfig,
   PROGRAM_ID,
   WalletDepositCap,
+  wrapSOLInstruction,
 } from "../../alpha-vault";
 import {
   createMerkleTree,
@@ -125,6 +126,15 @@ export async function createBaseAndQuoteToken(
     ASSOCIATED_TOKEN_PROGRAM_ID
   );
   const userQuote = userQuoteAcc.address;
+
+  // DLMM requires the pool creator to hold some of both tokens
+  await sendAndConfirmTransaction(
+    connection,
+    new Transaction().add(
+      ...wrapSOLInstruction(wallet.publicKey, userQuote, BigInt(1))
+    ),
+    [wallet]
+  );
 
   await mintTo(
     connection,

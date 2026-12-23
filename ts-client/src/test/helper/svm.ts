@@ -21,14 +21,17 @@ import {
   VersionedTransaction,
 } from "@solana/web3.js";
 import { unpackAccount, unpackMint } from "@solana/spl-token";
+import { LBCLMM_PROGRAM_IDS } from "@meteora-ag/dlmm";
 import path from "path";
 
 export const ALPHA_VAULT_PROGRAM_ID = new PublicKey(
   "SNPmGgnywBvvrAKMLundzG6StojyHTHDLu7T4sdhP4k",
 );
 export const LB_CLMM_PROGRAM_ID = new PublicKey(
-  "LbVRzDTvBDEcrthxfZ4RL6yiq3uZw8bS6MwtdY6UhFQ",
+  "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo",
 );
+// The DLMM local build uses the mainnet program id since 0.13.0
+LBCLMM_PROGRAM_IDS.localhost = LB_CLMM_PROGRAM_ID.toBase58();
 export const DYNAMIC_AMM_PROGRAM_ID = new PublicKey(
   "Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB",
 );
