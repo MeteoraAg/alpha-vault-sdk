@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the ISC license file to the npm package.
+
 ### Changed
 
 - Migrate TypeScript SDK integration tests to LiteSVM, removing the local validator dependency.
